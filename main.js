@@ -2,14 +2,27 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { execFile } = require('child_process');
-const YTDLP = require('yt-dlp-exec');
 
-// Define caminhos
-const ytDlpPathRoot = path.join(__dirname, 'yt-dlp.exe');
-const ffmpegPath = path.join(__dirname, 'ffmpeg.exe');
+// Resolução dinâmica de caminhos (Desenvolvimento vs .exe Instalado)
+const getResourcePath = (fileName) => {
+  if (app.isPackaged) {
+    return path.join(process.resourcesPath, fileName);
+  }
+  return path.join(__dirname, fileName);
+};
 
-// Se o yt-dlp.exe estiver na raiz usa ele; caso contrário deixa a biblioteca usar o da pasta bin
-const ytDlpExecOption = fs.existsSync(ytDlpPathRoot) ? { execPath: ytDlpPathRoot } : {};
+const ytDlpPath = getResourcePath('yt-dlp.exe');
+const ffmpegPath = getResourcePath('ffmpeg.exe');
+
+// Pasta segura de saída (Downloads do Windows)
+function getOutputDir() {
+  const userDownloads = app.getPath('downloads');
+  const appFolder = path.join(userDownloads, 'YourkStudio');
+  if (!fs.existsSync(appFolder)) {
+    fs.mkdirSync(appFolder, { recursive: true });
+  }
+  return appFolder;
+}
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -26,42 +39,36 @@ function createWindow() {
   win.loadFile('src/index.html');
 }
 
-// 1. Download do Vídeo
-ipcMain.on('download-video', async (event, videoUrl) => {
-  const downloadsFolder = path.join(__dirname, 'downloads');
-  if (!fs.existsSync(downloadsFolder)) fs.mkdirSync(downloadsFolder, { recursive: true });
+// 1. Download direto chamando o yt-dlp.exe da raiz
+ipcMain.on('download-video', (event, videoUrl) => {
+  const outputFolder = getOutputDir();
+  const outputPath = path.join(outputFolder, 'video_temp.mp4');
 
-  const outputPath = path.join(downloadsFolder, 'video_temp.mp4');
+  const args = [
+    videoUrl,
+    '-o', outputPath,
+    '-f', 'b[ext=mp4]/best[ext=mp4]/18/mp4',
+    '--js-runtimes', 'node',
+    '--extractor-args', 'youtube:player_client=android,web',
+    '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+  ];
 
-  try {
-    await YTDLP(
-      videoUrl,
-      {
-        output: outputPath,
-        format: 'b[ext=mp4]/best[ext=mp4]/18/mp4',
-        jsRuntimes: 'node',
-        extractorArgs: 'youtube:player_client=android,web',
-        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-      },
-      ytDlpExecOption
-    );
+  execFile(ytDlpPath, args, (error) => {
+    if (error) {
+      console.error('Erro no download:', error);
+      event.reply('download-error', 'Erro ao baixar o vídeo. Verifique a URL ou sua conexão.');
+      return;
+    }
     event.reply('download-complete', outputPath);
-  } catch (error) {
-    console.error('Erro no download:', error);
-    event.reply('download-error', 'Erro ao baixar o vídeo. Verifique a URL.');
-  }
+  });
 });
 
-// 2. Corte de Vídeo Seguro (FFmpeg)
+// 2. Corte de Vídeo via FFmpeg da raiz
 ipcMain.on('cut-video', (event, { startTime, endTime }) => {
-  if (!fs.existsSync(ffmpegPath)) {
-    return event.reply('download-error', 'Arquivo ffmpeg.exe não encontrado na raiz do projeto!');
-  }
+  const outputFolder = getOutputDir();
+  const inputPath = path.join(outputFolder, 'video_temp.mp4');
+  const outputPath = path.join(outputFolder, `corte_${Date.now()}.mp4`);
 
-  const inputPath = path.join(__dirname, 'downloads', 'video_temp.mp4');
-  const outputPath = path.join(__dirname, 'downloads', `corte_${Date.now()}.mp4`);
-
-  // Parâmetros otimizados para evitar lag e congelamento no frame inicial
   const args = [
     '-y',
     '-ss', startTime.toString(),
@@ -82,14 +89,11 @@ ipcMain.on('cut-video', (event, { startTime, endTime }) => {
   });
 });
 
-// 3. Extração de Áudio MP3 (FFmpeg)
+// 3. Extração de MP3 via FFmpeg da raiz
 ipcMain.on('extract-audio', (event) => {
-  if (!fs.existsSync(ffmpegPath)) {
-    return event.reply('download-error', 'Arquivo ffmpeg.exe não encontrado na raiz do projeto!');
-  }
-
-  const inputPath = path.join(__dirname, 'downloads', 'video_temp.mp4');
-  const outputPath = path.join(__dirname, 'downloads', `audio_${Date.now()}.mp3`);
+  const outputFolder = getOutputDir();
+  const inputPath = path.join(outputFolder, 'video_temp.mp4');
+  const outputPath = path.join(outputFolder, `audio_${Date.now()}.mp3`);
 
   const args = [
     '-y',

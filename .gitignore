@@ -2,3 +2,5 @@ node_modules/
 dist/
 downloads/
 *.log
+ffmpeg.exe
+yt-dlp.exe

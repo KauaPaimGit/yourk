@@ -55,7 +55,7 @@ Yourk/
 ### Passo a Passo
 
 1. **Clonar o repositório:**
-   git clone [https://github.com/SEU-USUARIO/yourk.git](https://github.com/SEU-USUARIO/yourk.git)
+   git clone https://github.com/KauaPaimGit/yourk.git
    cd yourk
 
 2. **Instalar as dependências:**
