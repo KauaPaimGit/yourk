@@ -1,7 +1,8 @@
 {
   "name": "yourk",
-  "version": "1.0.0",
-  "description": "Yourk Studio - Downloader e Editor de Vídeos",
+  "version": "1.1.0",
+  "description": "Yourk Studio - Downloader e Editor Profissional de Mídia",
+  "author": "Kauã Paim <contatokauapaim@gmail.com>",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -15,9 +16,7 @@
     },
     "files": [
       "main.js",
-      "src/**/*",
-      "ffmpeg.exe",
-      "node_modules/yt-dlp-exec/bin/yt-dlp.exe"
+      "src/**/*"
     ],
     "extraResources": [
       {
@@ -25,11 +24,12 @@
         "to": "ffmpeg.exe"
       },
       {
-        "from": "node_modules/yt-dlp-exec/bin/yt-dlp.exe",
+        "from": "yt-dlp.exe",
         "to": "yt-dlp.exe"
       }
     ],
     "win": {
+      "icon": "src/assets/icon.ico",
       "target": [
         "nsis"
       ]
@@ -39,7 +39,9 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Yourk Studio"
+      "shortcutName": "Yourk Studio",
+      "installerIcon": "src/assets/icon.ico",
+      "uninstallerIcon": "src/assets/icon.ico"
     }
   },
   "devDependencies": {

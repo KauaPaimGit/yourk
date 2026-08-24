@@ -3,52 +3,132 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Yourk - Video Suite</title>
+  <title>Yourk Studio</title>
+  
+  <!-- Favicon do App -->
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
   <div class="app-container">
+    <!-- Header com a Logo Oficial -->
     <header class="header">
-      <h1>⚡ Yourk Studio</h1>
-      <p>Downloader e Editor de Vídeo Instantâneo</p>
+      <div class="brand">
+        <img src="assets/logo.svg" alt="Yourk Studio" style="height: 38px; width: auto; display: block;">
+      </div>
+
+      <nav class="nav-tabs">
+        <button id="tab-studio-btn" class="nav-btn active">🎬 Studio</button>
+        <button id="tab-history-btn" class="nav-btn">📜 Histórico (<span id="history-counter">0</span>)</button>
+        <button id="btn-open-folder" class="nav-btn btn-secondary">📁 Abrir Pasta</button>
+      </nav>
     </header>
+    
+    <!-- ABA 1: STUDIO -->
+    <main id="tab-studio" class="tab-content active">
+      <!-- Card de Download -->
+      <section class="card download-card">
+        <label for="yt-url">URL e Qualidade do Vídeo</label>
+        <div class="input-group">
+          <input type="text" id="yt-url" placeholder="Cole o link do YouTube (ex: https://www.youtube.com/watch?v=...)" autocomplete="off">
+          
+          <select id="video-quality" class="select-quality">
+            <option value="best">🌟 Máxima (Melhor)</option>
+            <option value="1080" selected>🎬 1080p (Full HD)</option>
+            <option value="720">📺 720p (HD)</option>
+            <option value="480">📱 480p (SD)</option>
+            <option value="360">⚡ 360p (Rápido)</option>
+          </select>
 
-    <section class="card">
-      <label for="yt-url">URL do Vídeo</label>
-      <div class="input-group">
-        <input type="text" id="yt-url" placeholder="https://www.youtube.com/watch?v=...">
-        <button id="btn-download" class="btn primary">Baixar Vídeo</button>
-      </div>
-
-      <div class="status-bar">
-        <span id="status-msg">Aguardando link...</span>
-        <span id="timer-display" class="timer">⏱️ 00:00.0</span>
-      </div>
-    </section>
-
-    <section class="card editor-card">
-      <div class="preview-container">
-        <video id="video-preview" controls crossorigin="anonymous">
-          <source src="" type="video/mp4">
-        </video>
-      </div>
-
-      <div class="timeline-box">
-        <div class="timeline-labels">
-          <span>Início: <strong id="val-in">00:00</strong></span>
-          <span>Fim: <strong id="val-out">00:00</strong></span>
+          <button id="btn-download" class="btn primary">
+            <span class="spinner" id="download-spinner"></span>
+            <span id="download-btn-text">Baixar Vídeo</span>
+          </button>
         </div>
 
-        <div class="range-slider">
-          <input type="range" id="range-in" min="0" max="100" value="0" step="0.1">
-          <input type="range" id="range-out" min="0" max="100" value="100" step="0.1">
+        <div class="status-bar">
+          <div class="status-left">
+            <span id="status-indicator" class="status-dot"></span>
+            <span id="status-msg">Aguardando link válido...</span>
+          </div>
+          <span id="timer-display" class="timer">⏱️ 00:00.0</span>
         </div>
-      </div>
+      </section>
 
-      <div class="actions">
-        <button id="btn-cut" class="btn success">✂️ Cortar Trecho</button>
-        <button id="btn-audio" class="btn info">🎵 Extrair Trilha MP3</button>
+      <!-- Card do Editor -->
+      <section class="card editor-card" id="editor-card">
+        <div class="editor-header">
+          <h2 id="current-video-title">Nenhum vídeo carregado</h2>
+          <span id="video-duration-badge" class="badge">00:00</span>
+        </div>
+
+        <div class="preview-container">
+          <video id="video-preview" controls crossorigin="anonymous"></video>
+        </div>
+
+        <!-- Linha do Tempo Unificada -->
+        <div class="trimmer-box">
+          <div class="trimmer-header">
+            <h3>✂️ Linha do Tempo de Corte</h3>
+            <button type="button" id="btn-preview-cut" class="btn-sm btn-ghost" title="Reproduzir apenas o trecho marcado">▶ Pré-visualizar Trecho</button>
+          </div>
+
+          <div class="single-timeline-container">
+            <div class="timeline-track">
+              <div id="timeline-highlight" class="timeline-highlight"></div>
+            </div>
+            <input type="range" id="range-in" min="0" max="100" value="0" step="0.1">
+            <input type="range" id="range-out" min="0" max="100" value="100" step="0.1">
+          </div>
+
+          <div class="trimmer-controls">
+            <div class="trim-point">
+              <label>Início [A]</label>
+              <div class="trim-input-group">
+                <input type="text" id="input-time-in" value="00:00.0" readonly>
+                <button type="button" id="btn-set-in" class="btn-sm">📍 Marcar Início</button>
+              </div>
+            </div>
+
+            <div class="trim-duration">
+              <span>Duração do Corte</span>
+              <strong id="cut-duration-display">00:00.0</strong>
+            </div>
+
+            <div class="trim-point">
+              <label>Fim [B]</label>
+              <div class="trim-input-group">
+                <input type="text" id="input-time-out" value="00:00.0" readonly>
+                <button type="button" id="btn-set-out" class="btn-sm">📍 Marcar Fim</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ações do Editor -->
+        <div class="actions">
+          <button id="btn-cut" class="btn success">
+            <span class="spinner" id="cut-spinner"></span>
+            <span id="cut-btn-text">✂️ Salvar Corte (.mp4)</span>
+          </button>
+          <button id="btn-audio" class="btn info">
+            <span class="spinner" id="audio-spinner"></span>
+            <span id="audio-btn-text">🎵 Extrair Áudio Completo (.mp3)</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ABA 2: HISTÓRICO -->
+    <section id="tab-history" class="tab-content">
+      <div class="card history-card">
+        <div class="history-header">
+          <h2>📜 Histórico de Itens Salvos</h2>
+          <button id="btn-clear-history" class="btn-sm btn-danger">🗑️ Limpar Histórico</button>
+        </div>
+
+        <div id="history-list" class="history-list"></div>
       </div>
     </section>
   </div>
