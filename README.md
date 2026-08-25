@@ -32,6 +32,7 @@
 
 ## 📂 Arquitetura do Projeto
 
+```text
 Yourk/
 ├── downloads/        # Pasta temporária/local de saída
 ├── src/
@@ -44,7 +45,7 @@ Yourk/
 ├── yt-dlp.exe        # Binário estático do yt-dlp (raiz)
 ├── main.js           # Processo Principal (Backend / Rotas IPC)
 └── package.json      # Dependências e scripts de build
-
+```
 ---
 
 ## 🔧 Como Executar Localmente
