@@ -1,47 +1,48 @@
 # ⚡ Yourk Studio
 
-> Aplicação Desktop para download rápido de vídeos do YouTube, preview em tempo real, corte e extração de áudio.
+> Aplicação desktop para download de vídeos com seleção de resolução, visualização prévia, corte com timeline e extração de áudio.
 
-![Electron](https://img.shields.io/badge/Electron-v28.0.0-47848F?logo=electron&logoColor=white)
+![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)
+![Electron](https://img.shields.io/badge/Electron-v28.3.3-47848F?logo=electron&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-v18+-339933?logo=node.js&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue.svg)
 
 ---
 
-## 🚀 Funcionalidades
+## 🚀 Funcionalidades da v1.1.0
 
-- 📥 **Download de Vídeos:** Baixe vídeos do YouTube em formato `.mp4` diretamente para a sua máquina.
-- ⏱️ **Cronômetro Integrado:** Acompanhamento de tempo de transferência e renderização em tempo real com precisão de milissegundos.
-- 🎬 **Player de Preview:** Visualização instantânea do vídeo baixado.
-- ✂️ **Corte Preciso (Timeline):** Sliders interativos para definir os pontos de início (*In*) e fim (*Out*) com processamento via FFmpeg.
-- 🎵 **Extração de Áudio MP3:** Converta e remova a trilha sonora do vídeo gerando um arquivo `.mp3` independente.
-- 🌙 **Interface Dark Mode:** UI moderna desenvolvida em CSS responsivo e JS Vanilla leve.
+- 📥 **Download com Seletor de Resolução:** Escolha entre qualidade Máxima, 1080p (Full HD), 720p (HD), 480p ou 360p.
+- ✂️ **Linha do Tempo de Corte Unificada:** Ajuste visual com sliders sobrepostos, marcadores rápidos de ponto de início/fim [A/B] e teste de trecho antes da exportação.
+- 🎵 **Extração de Áudio MP3:** Conversão direta da trilha sonora sem reencodificação de vídeo.
+- 📜 **Histórico Persistente:** Armazenamento local de mídias processadas com título real, data, link original e botões para abrir ou revelar no Explorer.
+- ⏱️ **Feedback Visual em Tempo Real:** Cronômetro com precisão de milissegundos, spinners de carregamento e validação estrita de URLs.
+- 🎨 **Interface Dark Mode:** Identidade visual com vetores nativos (SVG) e layout responsivo em abas (Studio / Histórico).
 
 ---
 
 ## 🛠️ Tecnologias Utilizadas
 
 - **[Electron](https://www.electronjs.org/)** — Framework desktop nativo.
-- **[HTML5 / CSS3 / JavaScript Vanilla]** — Frontend rápido e sem dependências pesadas de frameworks.
-- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** — Motor de extração e download de vídeos do YouTube.
-- **[FFmpeg](https://ffmpeg.org/)** — Processamento, corte sem reencodificação e extração de áudio.
+- **[JavaScript Vanilla / HTML5 / CSS3]** — Interface limpa, responsiva e desacoplada de dependências pesadas.
+- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** — Motor de extração e download de mídias.
+- **[FFmpeg](https://ffmpeg.org/)** — Processamento de corte rápido (`stream copy`) e conversão de áudio.
 
 ---
 
 ## 📂 Arquitetura do Projeto
 
 Yourk/
-├── downloads/        # Diretório local onde os arquivos gerados são salvos
-├── node_modules/     # Dependências do Node.js
+├── downloads/        # Pasta temporária/local de saída
 ├── src/
-│   ├── index.html    # Estrutura visual da aplicação
-│   ├── styles.css    # Estilização Dark Mode
-│   ├── renderer.js   # Lógica do frontend (sliders, timeline e cronômetro)
-│   └── preload.js    # Ponte de comunicação IPC (segurança ContextIsolation)
-├── ffmpeg.exe        # Binário executável do FFmpeg
-├── yt-dlp.exe        # Binário executável do yt-dlp
-├── main.js           # Processo Principal do Electron (Backend)
+│   ├── assets/       # Identidade visual (icon.svg e logo.svg)
+│   ├── index.html    # Estrutura visual e abas da aplicação
+│   ├── styles.css    # Estilização Dark Mode e componentes
+│   ├── renderer.js   # Lógica da interface, timeline e histórico
+│   └── preload.js    # Ponte de comunicação segura via IPC
+├── ffmpeg.exe        # Binário estático do FFmpeg (raiz)
+├── yt-dlp.exe        # Binário estático do yt-dlp (raiz)
+├── main.js           # Processo Principal (Backend / Rotas IPC)
 └── package.json      # Dependências e scripts de build
 
 ---
@@ -62,24 +63,23 @@ Yourk/
    npm install
 
 3. **Verificar os Binários Executáveis:**
-   - Certifique-se de que o arquivo `ffmpeg.exe` está presente na raiz do projeto (`Yourk/ffmpeg.exe`).
-   - Certifique-se de que o `yt-dlp.exe` está na raiz ou dentro da pasta `node_modules/yt-dlp-exec/bin/`.
+   - Certifique-se de que os arquivos `ffmpeg.exe` e `yt-dlp.exe` estão presentes na raiz do projeto.
 
-4. **Iniciar em Modo de Desenvolvimento:**
+4. **Iniciar em modo de desenvolvimento:**
    npm start
 
 ---
 
 ## 📦 Como Compilar e Gerar o Instalador (.exe)
 
-Para empacotar a aplicação e gerar o instalador `.exe` para distribuição no Windows:
+Para empacotar a aplicação e gerar o instalador executável:
 
 npm run dist
 
-O arquivo do instalador (ex: `Yourk Studio Setup 1.0.0.exe`) será gerado automaticamente na pasta **`dist/`**.
+O instalador `Yourk Studio Setup 1.1.0.exe` será gerado automaticamente na pasta **`dist/`**.
 
 ---
 
 ## 📄 Licença
 
-Este projeto está licenciado sob a Licença **MIT** - consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
+Este projeto está sob a licença [MIT](LICENSE).
